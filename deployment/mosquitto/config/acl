@@ -1,0 +1,12 @@
+# Phân quyền Topic trên MQTT Broker (Mỗi thiết bị chỉ truy cập đúng topic của mình)
+
+user backend_service
+topic readwrite fire/#
+
+user fire_node_01
+topic write fire/fire-node-env-01/telemetry
+topic write fire/fire-node-ctrl-01/power
+topic write fire/fire-node-ctrl-01/status
+topic write fire/fire-node-ctrl-01/ack
+topic read fire/fire-node-ctrl-01/command
+topic read fire/fire-node-ctrl-01/config

@@ -1,0 +1,25 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { margin: 0; background: #f1f5f9; color: #1e293b; }
+.topbar { background: #991b1b; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+.topbar h1 { margin: 0; font-size: 18px; }
+.container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+.login-box { max-width: 400px; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.login-box input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 6px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.card { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.card h3 { margin-top: 0; font-size: 16px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+.metric .value { font-size: 28px; font-weight: bold; color: #b91c1c; margin: 8px 0; }
+.control-group { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; }
+.btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; color: #fff; margin-left: 4px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; background: #475569; }
+.btn-primary { background: #2563eb; }
+.btn-danger { background: #dc2626; }
+.btn-warning { background: #d97706; }
+.btn-secondary { background: #64748b; }
+.feedback-box { margin-top: 12px; padding: 10px; background: #f8fafc; border-left: 4px solid #2563eb; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+.hidden { display: none; }
+.error-text { color: #dc2626; font-size: 13px; }
+.hint { font-size: 12px; color: #64748b; }

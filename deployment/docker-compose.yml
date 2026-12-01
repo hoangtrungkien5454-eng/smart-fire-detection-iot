@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: fire-mosquitto
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: fire-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-firedetection}
+      POSTGRES_USER: ${POSTGRES_USER:-fire_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_db_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ../database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fire_admin} -d ${POSTGRES_DB:-firedetection}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../backend
+    container_name: fire-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8080
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-firedetection}
+      POSTGRES_USER: ${POSTGRES_USER:-fire_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_strong_db_password}
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+      MQTT_BACKEND_USER: ${MQTT_BACKEND_USER:-backend_service}
+      MQTT_BACKEND_PASS: ${MQTT_BACKEND_PASS:-change_me_mqtt_backend_password}
+      JWT_SECRET: ${JWT_SECRET:-change_me_at_least_32_characters_long_secret_key_2026}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: fire-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  postgres_data:

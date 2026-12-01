@@ -1,0 +1,13 @@
+# Environment & Secrets
+.env
+firmware/secrets.h
+deployment/mosquitto/config/passwd
+
+# Build & IDE artifacts
+backend/target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc

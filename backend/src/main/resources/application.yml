@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:postgres}:${POSTGRES_PORT:5432}/${POSTGRES_DB:firedetection}
+    username: ${POSTGRES_USER:fire_admin}
+    password: ${POSTGRES_PASSWORD:change_me_strong_db_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+mqtt:
+  broker-url: ${MQTT_BROKER_URL:tcp://mosquitto:1883}
+  client-id: spring-fire-backend-service
+  username: ${MQTT_BACKEND_USER:backend_service}
+  password: ${MQTT_BACKEND_PASS:change_me_mqtt_backend_password}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:change_me_at_least_32_characters_long_secret_key_2026}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}

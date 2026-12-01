@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ Thống Giám Sát & Cảnh Báo Cháy Thông Minh IoT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>🔥 HỆ THỐNG GIÁM SÁT & CẢNH BÁO CHÁY PCCC IOT</h1>
+    <div id="userInfo" class="user-info">
+      <span id="currentUserBadge">Chưa đăng nhập</span>
+      <button id="logoutBtn" class="btn btn-sm hidden" onclick="logout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <!-- Màn hình đăng nhập -->
+  <main id="loginSection" class="container login-box">
+    <h2>Đăng nhập Hệ thống</h2>
+    <p class="hint">Tài khoản mẫu: <b>admin</b> / <b>operator</b> / <b>viewer</b> (Mật khẩu: <code>123456</code>)</p>
+    <input type="text" id="usernameInput" placeholder="Tên đăng nhập" value="operator">
+    <input type="password" id="passwordInput" placeholder="Mật khẩu" value="123456">
+    <button class="btn btn-primary" onclick="login()">Đăng nhập</button>
+    <p id="loginError" class="error-text"></p>
+  </main>
+
+  <!-- Màn hình Dashboard chính -->
+  <main id="dashboardSection" class="container hidden">
+    <!-- Thẻ chỉ số cảm biến thời gian thực -->
+    <section class="grid-4">
+      <div class="card metric">
+        <h3>Nhiệt độ (DHT11)</h3>
+        <div class="value" id="tempVal">-- °C</div>
+        <small>Ngưỡng cảnh báo: 50.0 °C</small>
+      </div>
+      <div class="card metric">
+        <h3>Nồng độ Khói (MQ-2)</h3>
+        <div class="value" id="smokeVal">--</div>
+        <small>Ngưỡng cảnh báo: 910</small>
+      </div>
+      <div class="card metric">
+        <h3>Khí Gas (MQ-5)</h3>
+        <div class="value" id="gasVal">--</div>
+        <small>Ngưỡng cảnh báo: 1400</small>
+      </div>
+      <div class="card metric">
+        <h3>Trạng thái Node Điều khiển</h3>
+        <div class="value" id="nodeStatusVal">--</div>
+        <small>Heartbeat: 15s | Timeout: 45s</small>
+      </div>
+    </section>
+
+    <!-- Biểu đồ & Bảng điều khiển cơ cấu chấp hành -->
+    <section class="grid-2">
+      <div class="card">
+        <h3>Biểu đồ Giám sát Cảm biến Thời gian thực</h3>
+        <canvas id="telemetryChart" height="140"></canvas>
+      </div>
+
+      <div class="card" id="controlPanel">
+        <h3>Điều khiển Ứng phó Sự cố (Node B: fire-node-ctrl-01)</h3>
+        <p class="hint">Lệnh gửi qua MQTT QoS 1 và chờ phản hồi xác nhận ACK từ ESP32.</p>
+        <div class="control-group">
+          <span>🚨 Còi báo động (Relay 1 & Buzzer):</span>
+          <div>
+            <button class="btn btn-danger" onclick="sendCommand('RELAY_ALARM', 'ON')">Bật Còi</button>
+            <button class="btn btn-secondary" onclick="sendCommand('RELAY_ALARM', 'OFF')">Tắt Còi</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span>🚪 Cửa thoát hiểm PCCC (Servo SG90):</span>
+          <div>
+            <button class="btn btn-warning" onclick="sendCommand('SERVO_DOOR', 'OPEN')">Mở Cửa (90°)</button>
+            <button class="btn btn-secondary" onclick="sendCommand('SERVO_DOOR', 'CLOSE')">Đóng Cửa (0°)</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span>⚙️ Chế độ vận hành Edge Fail-safe:</span>
+          <div>
+            <button class="btn btn-primary" onclick="sendCommand('SYSTEM_MODE', 'AUTO')">Tự động (AUTO)</button>
+            <button class="btn btn-secondary" onclick="sendCommand('SYSTEM_MODE', 'MANUAL')">Thủ công (MANUAL)</button>
+          </div>
+        </div>
+        <div id="commandFeedback" class="feedback-box">Sẵn sàng nhận lệnh điều khiển.</div>
+      </div>
+    </section>
+
+    <!-- Quản lý vòng đời thiết bị & Cảnh báo -->
+    <section class="grid-2">
+      <div class="card">
+        <h3>Danh sách & Vòng đời Thiết bị</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Mã Thiết bị</th>
+              <th>Tên</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody id="deviceTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Lịch sử Cảnh báo PCCC</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Loại cảnh báo</th>
+              <th>Mức độ</th>
+              <th>Giá trị</th>
+              <th>Trạng thái</th>
+              <th>Xử lý</th>
+            </tr>
+          </thead>
+          <tbody id="alertTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
